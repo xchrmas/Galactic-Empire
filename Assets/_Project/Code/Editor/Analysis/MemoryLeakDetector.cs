@@ -112,7 +112,11 @@ namespace GalacticEmpire.Editor
 
         private static int GetActiveGameObjectCount()
         {
-            return Object.FindObjectsByType<GameObject>(FindObjectsSortMode.None).Length;
+            // No FindObjectsSortMode parameter needed - only .Length is used,
+            // order never matters here. Unity 6000.5+ deprecated the
+            // sort-mode overload as part of the InstanceID->EntityId
+            // migration (see the Unity 6000.6.9f1 upgrade note).
+            return Object.FindObjectsByType<GameObject>(FindObjectsInactive.Exclude).Length;
         }
 
         private static void PrintResults()

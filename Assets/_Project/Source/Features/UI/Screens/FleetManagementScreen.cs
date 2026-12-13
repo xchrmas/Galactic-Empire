@@ -309,6 +309,15 @@ namespace GalacticEmpire.Feature.UI.Screens
         /// <summary>Raised when the player wants to open the ship builder for a given ship id.</summary>
         public event Action<Guid> OnConfigureShipRequested;
 
+        /// <summary>
+        /// Raised right after a successful Build New Fleet (Stage 1e,
+        /// Progression) - GameEntryPoint subscribes to report the
+        /// FirstShipBuilt milestone, keeping this screen free of any
+        /// Progression-layer reference, same shape as
+        /// GalaxyMapScreen.OnSectorClaimed.
+        /// </summary>
+        public event Action OnShipBuilt;
+
         private void HandleCreateFleetPressed(ShipBlueprintSO blueprint)
         {
             string fleetName = _fleetNameField != null && !string.IsNullOrWhiteSpace(_fleetNameField.value)
@@ -332,6 +341,7 @@ namespace GalacticEmpire.Feature.UI.Screens
                 var fleet = _fleetService.CreateFleet(new CreateFleetCommand(fleetName, ships, totalMetal, totalEnergy));
                 _feedback.text = $"{fleet.Name} created with {fleet.ShipCount} ship(s).";
                 Refresh();
+                OnShipBuilt?.Invoke();
             }
             catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
             {

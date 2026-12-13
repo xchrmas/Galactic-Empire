@@ -11,6 +11,8 @@ using GalacticEmpire.Feature.Exploration.Domain;
 using GalacticEmpire.Feature.Fleet.Application;
 using GalacticEmpire.Feature.Fleet.Domain;
 using GalacticEmpire.Feature.Galaxy.Application;
+using GalacticEmpire.Feature.Progression.Application;
+using GalacticEmpire.Feature.Progression.Domain;
 using GalacticEmpire.Feature.Station.Application;
 using GalacticEmpire.Feature.UI.Core;
 using GalacticEmpire.Feature.UI.Screens;
@@ -28,6 +30,7 @@ namespace GalacticEmpire.Presentation
         private readonly IFleetService _fleetService;
         private readonly IEncounterService _encounterService;
         private readonly IExplorationService _explorationService;
+        private readonly IProgressionService _progressionService;
         private readonly BattlePresenter _battlePresenter;
         private readonly UIManager _uiManager;
         private readonly MainMenuScreen _mainMenuScreen;
@@ -37,6 +40,7 @@ namespace GalacticEmpire.Presentation
         private readonly FleetManagementScreen _fleetManagementScreen;
         private readonly ShipBuilderScreen _shipBuilderScreen;
         private readonly BattleHUDScreen _battleHUDScreen;
+        private readonly ProgressionScreen _progressionScreen;
         private readonly IResourceRepository _resourceRepository;
         private readonly GameConfigSO _config;
 
@@ -50,6 +54,7 @@ namespace GalacticEmpire.Presentation
             IFleetService fleetService,
             IEncounterService encounterService,
             IExplorationService explorationService,
+            IProgressionService progressionService,
             BattlePresenter battlePresenter,
             UIManager uiManager,
             MainMenuScreen mainMenuScreen,
@@ -59,6 +64,7 @@ namespace GalacticEmpire.Presentation
             FleetManagementScreen fleetManagementScreen,
             ShipBuilderScreen shipBuilderScreen,
             BattleHUDScreen battleHUDScreen,
+            ProgressionScreen progressionScreen,
             IResourceRepository resourceRepository,
             GameConfigSO config)
         {
@@ -68,6 +74,7 @@ namespace GalacticEmpire.Presentation
             _fleetService = fleetService;
             _encounterService = encounterService;
             _explorationService = explorationService;
+            _progressionService = progressionService;
             _battlePresenter = battlePresenter;
             _uiManager = uiManager;
             _mainMenuScreen = mainMenuScreen;
@@ -77,6 +84,7 @@ namespace GalacticEmpire.Presentation
             _fleetManagementScreen = fleetManagementScreen;
             _shipBuilderScreen = shipBuilderScreen;
             _battleHUDScreen = battleHUDScreen;
+            _progressionScreen = progressionScreen;
             _resourceRepository = resourceRepository;
             _config = config;
         }
@@ -94,6 +102,7 @@ namespace GalacticEmpire.Presentation
             _fleetService.ClearFleet();
             _galaxyService.ClearGalaxy();
             _explorationService.ClearMissions();
+            _progressionService.ClearProgress();
 
             InitializeStation();
             InitializeFleet();
@@ -168,6 +177,8 @@ namespace GalacticEmpire.Presentation
         // the sector has an unresolved NPC garrison, false if it's clear.
         private bool ResolveEncounterForMission(MissionEntity mission)
         {
+            _progressionService.ReportMilestone(MilestoneType.FirstDiscovery);
+
             var enemyFleet = _encounterService.CheckForEncounter(mission.TargetSectorId);
             if (enemyFleet == null)
                 return false;
@@ -211,12 +222,14 @@ namespace GalacticEmpire.Presentation
             _uiManager.Register(_fleetManagementScreen);
             _uiManager.Register(_shipBuilderScreen);
             _uiManager.Register(_battleHUDScreen);
+            _uiManager.Register(_progressionScreen);
 
             // Initialize HUD with resource repository
             _hudScreen.Initialize(_resourceRepository);
             _galaxyMapScreen.Initialize(_fleetService, _galaxyService);
             _fleetManagementScreen.Initialize(_fleetService, _explorationService);
             _shipBuilderScreen.Initialize(_fleetService);
+            _progressionScreen.Initialize(_progressionService);
 
             // Show Main Menu first
             await _uiManager.ShowAsync<MainMenuScreen>();
@@ -229,6 +242,7 @@ namespace GalacticEmpire.Presentation
             _hudScreen.OnGalaxyPressed += HandleGalaxyPressed;
             _hudScreen.OnStationPressed += HandleStationPressed;
             _hudScreen.OnFleetPressed += HandleFleetPressed;
+            _hudScreen.OnProgressionPressed += HandleProgressionPressed;
 
             // ShipBuilderScreen has no HUD button of its own - opened from
             // FleetManagementScreen's CONFIGURE button instead (Stage 1c).
@@ -255,10 +269,25 @@ namespace GalacticEmpire.Presentation
 
             _galaxyMapScreen.OnFleetDispatchedToSector += HandleFleetDispatchedToSector;
 
+            // Stage 1e (Progression) - direct milestone reports, no
+            // intermediate handler needed since these don't carry any
+            // Exploration/Battle-specific follow-up work (unlike
+            // HandleFleetDispatchedToSector, which also starts a mission).
+            _galaxyMapScreen.OnSectorClaimed += () => _progressionService.ReportMilestone(MilestoneType.FirstClaim);
+            _fleetManagementScreen.OnShipBuilt += () => _progressionService.ReportMilestone(MilestoneType.FirstShipBuilt);
+            _shipBuilderScreen.OnModuleInstalled += () => _progressionService.ReportMilestone(MilestoneType.FirstModuleInstalled);
+
             // Auto-return (VISION.md decision 2) needs to know the encounter's
             // outcome - BattlePresenter raises this once a real-time battle
             // finishes and the result has been applied.
             _battlePresenter.OnEncounterResolved += _explorationService.NotifyEncounterResolved;
+
+            // Stage 1e (Progression) - separate subscription to the same event,
+            // not folded into NotifyEncounterResolved above: that method belongs
+            // to Exploration and must stay free of Progression-specific logic,
+            // same reasoning as why milestone reporting lives in GameEntryPoint
+            // rather than inside any one feature's Application service.
+            _battlePresenter.OnEncounterResolved += HandleEncounterResolvedForProgression;
 
             GELogger.Info(LogCategory.UI, "UI initialized. Main Menu shown.");
         }
@@ -270,6 +299,7 @@ namespace GalacticEmpire.Presentation
         // ResolveEncounterForMission above and ExplorationService.ResolveArrival.
         private void HandleFleetDispatchedToSector(FleetEntity dispatchedFleet, Guid sectorId)
         {
+            _progressionService.ReportMilestone(MilestoneType.FirstDispatch);
             _explorationService.StartMission(new StartMissionCommand(dispatchedFleet, sectorId));
         }
 
@@ -289,26 +319,42 @@ namespace GalacticEmpire.Presentation
 
         private void HandleGalaxyPressed()
         {
-            // Routed through UIManager (not called directly on the screen) so
-            // Galaxy/Station/Fleet stay mutually exclusive - ToggleAsync hides
-            // whichever of the other two was open before showing this one.
-            _uiManager.ToggleAsync<GalaxyMapScreen>().Forget();
+            // Routed through UIManager's overlay pair (BACKLOG-33 fix) so
+            // Galaxy/Station/Fleet stay mutually exclusive without hiding the
+            // HUD underneath - ToggleOverlayAsync hides whichever other overlay
+            // was open before showing this one, tracking _currentOverlay, never
+            // _currentScreen (which HUD occupies).
+            _uiManager.ToggleOverlayAsync<GalaxyMapScreen>().Forget();
         }
 
         private void HandleStationPressed()
         {
-            _uiManager.ToggleAsync<StationBuilderScreen>().Forget();
+            _uiManager.ToggleOverlayAsync<StationBuilderScreen>().Forget();
         }
 
         private void HandleFleetPressed()
         {
-            _uiManager.ToggleAsync<FleetManagementScreen>().Forget();
+            _uiManager.ToggleOverlayAsync<FleetManagementScreen>().Forget();
+        }
+
+        private void HandleProgressionPressed()
+        {
+            _uiManager.ToggleOverlayAsync<ProgressionScreen>().Forget();
+        }
+
+        // Stage 1e (Progression) - reports FirstBattleWon only on an actual
+        // win, mirroring ShowOutcome's own playerWon check in BattlePresenter.
+        // A loss or draw never reports a milestone (nothing was "won").
+        private void HandleEncounterResolvedForProgression(Guid playerFleetId, bool playerWon)
+        {
+            if (playerWon)
+                _progressionService.ReportMilestone(MilestoneType.FirstBattleWon);
         }
 
         private void HandleConfigureShipRequested(Guid shipId)
         {
             _shipBuilderScreen.SetShip(shipId);
-            _uiManager.ShowAsync<ShipBuilderScreen>().Forget();
+            _uiManager.ShowOverlayAsync<ShipBuilderScreen>().Forget();
         }
     }
 }

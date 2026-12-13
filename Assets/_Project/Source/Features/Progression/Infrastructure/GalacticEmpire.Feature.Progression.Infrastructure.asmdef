@@ -1,0 +1,19 @@
+{
+    "name": "GalacticEmpire.Feature.Progression.Infrastructure",
+    "rootNamespace": "",
+    "references": [
+        "GUID:0d4fbb360851f1f4088f149203d45455",
+        "GUID:2869bc227d9d4adba2524f1b50e7d85b",
+        "GUID:eea111ad82764d1eb5d79a3588d6ab8e",
+        "GUID:07ef2a281eee6e14985ce21cccf14867"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": true,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

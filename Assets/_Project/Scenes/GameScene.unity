@@ -1504,6 +1504,7 @@ MonoBehaviour:
   _stationRepository: {fileID: 11400000, guid: aec9e055a3f2d0b4bbb8d724d4e837ab, type: 2}
   _resourceRepository: {fileID: 11400000, guid: 8031b067de087ab4d8fa3aa2141f7a8d, type: 2}
   _galaxyRepository: {fileID: 11400000, guid: 24d1cf295954a50439b88a407c1dffd4, type: 2}
+  _progressionRepository: {fileID: 11400000, guid: 25ac850f538dc6d409ca5ee44ba7589d, type: 2}
   _galaxyMapPresenter: {fileID: 535506057}
   _stationBuilderPresenter: {fileID: 1705019517}
   _battlePresenter: {fileID: 1911999219}
@@ -1515,6 +1516,7 @@ MonoBehaviour:
   _fleetManagementScreen: {fileID: 1550093840}
   _shipBuilderScreen: {fileID: 607026722}
   _battleHUDScreen: {fileID: 1134156855}
+  _progressionScreen: {fileID: 2109611265}
   _config: {fileID: 11400000, guid: 262d8f56a8d279143ac50ff6599d6fb6, type: 2}
 --- !u!114 &1198562954
 MonoBehaviour:
@@ -2355,6 +2357,89 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2109611264
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2109611268}
+  - component: {fileID: 2109611267}
+  - component: {fileID: 2109611266}
+  - component: {fileID: 2109611265}
+  m_Layer: 0
+  m_Name: UI_Progression
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2109611265
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2109611264}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cca75e0da4e14616ad081f8df503c3aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GalacticEmpire.Feature.UI.Screens::GalacticEmpire.Feature.UI.Screens.ProgressionScreen
+  _fadeDuration: 0.3
+  _document: {fileID: 2109611267}
+--- !u!225 &2109611266
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2109611264}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &2109611267
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2109611264}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: d835b2a9475d7db43a047e5a559ae998, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: 2bb023cdb9454bb6a935df08c23667dc, type: 3}
+  m_SortingOrder: 0
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
+--- !u!4 &2109611268
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2109611264}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -2373,3 +2458,4 @@ SceneRoots:
   - {fileID: 1705019516}
   - {fileID: 1911999221}
   - {fileID: 607026725}
+  - {fileID: 2109611268}

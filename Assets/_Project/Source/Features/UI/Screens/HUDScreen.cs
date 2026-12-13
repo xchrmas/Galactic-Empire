@@ -21,6 +21,7 @@ namespace GalacticEmpire.Feature.UI.Screens
         private Button _galaxyButton;
         private Button _stationButton;
         private Button _fleetButton;
+        private Button _progressionButton;
 
         private IResourceRepository _resourceRepository;
         private bool _uiInitialized;
@@ -28,6 +29,7 @@ namespace GalacticEmpire.Feature.UI.Screens
         public event System.Action OnGalaxyPressed;
         public event System.Action OnStationPressed;
         public event System.Action OnFleetPressed;
+        public event System.Action OnProgressionPressed;
 
         public void Initialize(IResourceRepository resourceRepository)
         {
@@ -64,6 +66,7 @@ namespace GalacticEmpire.Feature.UI.Screens
             _galaxyButton = root.Q<Button>("galaxy-button");
             _stationButton = root.Q<Button>("station-button");
             _fleetButton = root.Q<Button>("fleet-button");
+            _progressionButton = root.Q<Button>("progression-button");
 
             if (_metalLabel == null) Debug.LogWarning("[HUDScreen] Label 'metal-value' not found in UXML.");
             if (_energyLabel == null) Debug.LogWarning("[HUDScreen] Label 'energy-value' not found in UXML.");
@@ -72,6 +75,7 @@ namespace GalacticEmpire.Feature.UI.Screens
             if (_galaxyButton == null) Debug.LogWarning("[HUDScreen] Button 'galaxy-button' not found in UXML.");
             if (_stationButton == null) Debug.LogWarning("[HUDScreen] Button 'station-button' not found in UXML.");
             if (_fleetButton == null) Debug.LogWarning("[HUDScreen] Button 'fleet-button' not found in UXML.");
+            if (_progressionButton == null) Debug.LogWarning("[HUDScreen] Button 'progression-button' not found in UXML.");
 
             if (_galaxyButton != null)
                 _galaxyButton.clicked += HandleGalaxyPressed;
@@ -82,12 +86,16 @@ namespace GalacticEmpire.Feature.UI.Screens
             if (_fleetButton != null)
                 _fleetButton.clicked += HandleFleetPressed;
 
+            if (_progressionButton != null)
+                _progressionButton.clicked += HandleProgressionPressed;
+
             _uiInitialized = true;
         }
 
         private void HandleGalaxyPressed() => OnGalaxyPressed?.Invoke();
         private void HandleStationPressed() => OnStationPressed?.Invoke();
         private void HandleFleetPressed() => OnFleetPressed?.Invoke();
+        private void HandleProgressionPressed() => OnProgressionPressed?.Invoke();
 
         /// <summary>Call this every production tick to update resource display.</summary>
         public void RefreshResources()
@@ -121,6 +129,9 @@ namespace GalacticEmpire.Feature.UI.Screens
 
             if (_fleetButton != null)
                 _fleetButton.clicked -= HandleFleetPressed;
+
+            if (_progressionButton != null)
+                _progressionButton.clicked -= HandleProgressionPressed;
         }
     }
 }

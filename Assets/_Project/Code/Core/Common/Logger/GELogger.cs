@@ -18,7 +18,8 @@ namespace GalacticEmpire.Core
         Network,
         UI,
         ECS,
-        System
+        System,
+        Progression
     }
 
     /// <summary>Centralized logger with categories, severity, and file output.</summary>

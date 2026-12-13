@@ -54,7 +54,11 @@ namespace GalacticEmpire.Editor
 
         private static void ValidateGameBootstrapper()
         {
-            var bootstrapper = Object.FindFirstObjectByType<GameBootstrapper>();
+            // FindAnyObjectByType, not FindFirstObjectByType - the latter is
+            // deprecated in Unity 6000.5+ (relies on InstanceID ordering).
+            // Safe here since exactly one GameBootstrapper should ever exist
+            // in the scene, so "first" vs "any" makes no practical difference.
+            var bootstrapper = Object.FindAnyObjectByType<GameBootstrapper>();
 
             if (bootstrapper == null)
             {
@@ -78,7 +82,12 @@ namespace GalacticEmpire.Editor
         private static void ValidateNullReferences()
         {
             // Find all MonoBehaviours in the scene and check for missing references
-            var allObjects = Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None);
+            // No sort-mode parameter needed - order never matters for this
+            // null-check pass. FindObjectsInactive.Exclude preserves the
+            // original FindObjectsSortMode.None default (which excluded
+            // inactive objects) - Same Unity 6000.5+ deprecation as
+            // MemoryLeakDetector.GetActiveGameObjectCount().
+            var allObjects = Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Exclude);
 
             foreach (var obj in allObjects)
             {
@@ -95,7 +104,7 @@ namespace GalacticEmpire.Editor
                 {
                     if (property.propertyType == SerializedPropertyType.ObjectReference &&
                         property.objectReferenceValue == null &&
-                        property.objectReferenceInstanceIDValue != 0)
+                        property.objectReferenceEntityIdValue != default)
                     {
                         _errors.Add($"❌ Missing reference on {obj.gameObject.name} → {property.displayName}");
                     }

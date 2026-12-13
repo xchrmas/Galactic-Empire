@@ -9,6 +9,8 @@ using GalacticEmpire.Feature.Fleet.Infrastructure;
 using GalacticEmpire.Feature.Galaxy.Application;
 using GalacticEmpire.Feature.Galaxy.Infrastructure;
 using GalacticEmpire.Feature.Galaxy.Presentation;
+using GalacticEmpire.Feature.Progression.Application;
+using GalacticEmpire.Feature.Progression.Infrastructure;
 using GalacticEmpire.Feature.Station.Application;
 using GalacticEmpire.Feature.Station.Infrastructure;
 using GalacticEmpire.Feature.Station.Presentation;
@@ -31,6 +33,7 @@ namespace GalacticEmpire.Presentation
         [SerializeField] private StationRepositorySO _stationRepository;
         [SerializeField] private ResourceRepositorySO _resourceRepository;
         [SerializeField] private GalaxyRepositorySO _galaxyRepository;
+        [SerializeField] private ProgressionRepositorySO _progressionRepository;
         [SerializeField] private GalaxyMapPresenter _galaxyMapPresenter;
         [SerializeField] private StationBuilderPresenter _stationBuilderPresenter;
         [SerializeField] private BattlePresenter _battlePresenter;
@@ -43,6 +46,7 @@ namespace GalacticEmpire.Presentation
         [SerializeField] private FleetManagementScreen _fleetManagementScreen;
         [SerializeField] private ShipBuilderScreen _shipBuilderScreen;
         [SerializeField] private BattleHUDScreen _battleHUDScreen;
+        [SerializeField] private ProgressionScreen _progressionScreen;
         [SerializeField] private GameConfigSO _config;
 
         protected override void Configure(IContainerBuilder builder)
@@ -60,6 +64,7 @@ namespace GalacticEmpire.Presentation
             builder.RegisterInstance(_stationRepository).As<IStationRepository>();
             builder.RegisterInstance(_resourceRepository).As<IResourceRepository>();
             builder.RegisterInstance(_galaxyRepository).As<IGalaxyRepository>();
+            builder.RegisterInstance(_progressionRepository).As<IProgressionRepository>();
 
             // Services
             builder.Register<IResourceService, ResourceProductionService>(Lifetime.Singleton);
@@ -81,6 +86,10 @@ namespace GalacticEmpire.Presentation
             builder.Register<IMissionRepository, MissionRepository>(Lifetime.Singleton);
             builder.Register<IExplorationService, ExplorationService>(Lifetime.Singleton);
 
+            // Progression (Stage 1e) - persisted via ProgressionRepositorySO,
+            // unlike Exploration's in-memory-only MissionRepository above.
+            builder.Register<IProgressionService, ProgressionService>(Lifetime.Singleton);
+
             // UI
             builder.RegisterComponent(_uiManager);
             builder.RegisterComponent(_mainMenuScreen);
@@ -93,6 +102,7 @@ namespace GalacticEmpire.Presentation
             builder.RegisterComponent(_shipBuilderScreen);
             builder.RegisterComponent(_battleHUDScreen);
             builder.RegisterComponent(_battlePresenter);
+            builder.RegisterComponent(_progressionScreen);
 
             builder.RegisterEntryPoint<GameEntryPoint>();
         }

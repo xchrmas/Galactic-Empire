@@ -51,6 +51,14 @@ namespace GalacticEmpire.Feature.UI.Screens
             _fleetService = fleetService;
         }
 
+        /// <summary>
+        /// Raised right after a successful module install (Stage 1e,
+        /// Progression) - GameEntryPoint subscribes to report the
+        /// FirstModuleInstalled milestone, same shape as
+        /// FleetManagementScreen.OnShipBuilt.
+        /// </summary>
+        public event Action OnModuleInstalled;
+
         /// <summary>Entry point - selects which ship this screen configures, called right before ShowAsync.</summary>
         public void SetShip(Guid shipId)
         {
@@ -263,6 +271,7 @@ namespace GalacticEmpire.Feature.UI.Screens
                 _feedback.text = $"{module.Name} installed.";
                 _selectedSlotIndex = -1;
                 Refresh();
+                OnModuleInstalled?.Invoke();
             }
             catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or ArgumentOutOfRangeException)
             {

@@ -71,6 +71,12 @@ namespace GalacticEmpire.Feature.UI.Screens
         // keeping this screen free of any Battle-layer reference.
         public event Action<FleetEntity, Guid> OnFleetDispatchedToSector;
 
+        // Raised right after a successful Claim (Stage 1e, Progression) -
+        // GameEntryPoint subscribes to report the FirstClaim milestone,
+        // keeping this screen free of any Progression-layer reference, same
+        // shape as OnFleetDispatchedToSector above.
+        public event Action OnSectorClaimed;
+
         public void Initialize(IFleetService fleetService, IGalaxyService galaxyService)
         {
             _fleetService = fleetService;
@@ -275,6 +281,7 @@ namespace GalacticEmpire.Feature.UI.Screens
                 var claimed = _galaxyService.ClaimSector(_selectedSector.Id);
                 _dispatchFeedback.text = $"{claimed.Name} claimed!";
                 ShowSectorInfo(claimed);
+                OnSectorClaimed?.Invoke();
             }
             catch (InvalidOperationException ex)
             {

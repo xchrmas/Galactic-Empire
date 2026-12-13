@@ -55,6 +55,11 @@
                        border-color: rgba(100,180,255,0.4); border-width: 1px; border-radius: 3px;"/>
 
             <ui:Button name="fleet-button" text="FLEET"
+                style="width: 100px; height: 36px; font-size: 12px; margin-right: 8px;
+                       background-color: rgba(20,60,120,0.8); color: rgba(180,220,255,1);
+                       border-color: rgba(100,180,255,0.4); border-width: 1px; border-radius: 3px;"/>
+
+            <ui:Button name="progression-button" text="PROGRESS"
                 style="width: 100px; height: 36px; font-size: 12px;
                        background-color: rgba(20,60,120,0.8); color: rgba(180,220,255,1);
                        border-color: rgba(100,180,255,0.4); border-width: 1px; border-radius: 3px;"/>
