@@ -104,7 +104,26 @@ namespace GalacticEmpire.Feature.UI.Screens
             while (_logList.childCount > _maxLogLines)
                 _logList.RemoveAt(0);
 
-            _logList.ScrollTo(entry);
+            // ScrollView.ScrollTo reads the target element's computed layout
+            // (ShouldDeferScrollTo internally checks its resolved geometry) -
+            // on the very first AppendLogLine after OnShow()/ClearLog(), that
+            // layout pass hasn't run yet for this frame (same UI Toolkit
+            // layout-timing gap ProgressionScreen's InitializeUIIfNeeded hit:
+            // see features/progression.md), so entry has no geometry yet and
+            // ScrollTo throws a NullReferenceException. Found live during
+            // Stage 1f battle verification - this wasn't a Stage 1f
+            // regression, but a pre-existing gap Stage 1f's live testing
+            // happened to exercise for the first time. Deferring one frame
+            // via schedule.Execute lets layout settle first; a battle's
+            // 0.05s default tick rate (GameConfigSO.BattleTickRate) means
+            // this is imperceptible, and ScrollTo on a still-valid _logList
+            // next frame is exactly what every other call to this method
+            // already does.
+            _logList.schedule.Execute(() =>
+            {
+                if (_logList != null && entry.parent != null)
+                    _logList.ScrollTo(entry);
+            });
         }
 
         /// <summary>Shows the final outcome line - call once when the battle finishes.</summary>

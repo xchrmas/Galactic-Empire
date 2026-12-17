@@ -6,7 +6,10 @@
 // position/rotation set on it. A separate camera sidesteps all of that: it only
 // renders the sector layer, is created fresh each time, and is destroyed on hide.
 
+using GalacticEmpire.Core;
+using GalacticEmpire.Feature.Exploration.Application;
 using GalacticEmpire.Feature.Fleet.Application;
+using GalacticEmpire.Feature.Fleet.Presentation;
 using GalacticEmpire.Feature.Galaxy.Application;
 using GalacticEmpire.Feature.UI.Screens;
 using UnityEngine;
@@ -21,6 +24,13 @@ namespace GalacticEmpire.Feature.Galaxy.Presentation
         [SerializeField] private GalaxyMapRenderer _renderer;
         [SerializeField] private GalaxyMapScreen _galaxyMapScreen;
 
+        // Stage 1f - fleet markers drawn on top of the sector map. Owned/driven
+        // from here (not from Fleet.Presentation reaching into this scene itself)
+        // to keep the dependency direction consistent with the rest of the
+        // project - see FleetMapRenderer.cs's own header comment for the full
+        // reasoning.
+        [SerializeField] private FleetMapRenderer _fleetMapRenderer;
+
         // How far the orthographic camera can see each direction from center -
         // sectors spread up to 100 units from origin (see GalaxyGeneratorService),
         // so this needs comfortable headroom around that.
@@ -31,7 +41,7 @@ namespace GalacticEmpire.Feature.Galaxy.Presentation
 
         // VContainer injects this via method injection
         [Inject]
-        public void Construct(IGalaxyService galaxyService, IFleetService fleetService)
+        public void Construct(IGalaxyService galaxyService, IFleetService fleetService, IExplorationService explorationService, IClock clock)
         {
             if (_renderer == null)
             {
@@ -40,6 +50,11 @@ namespace GalacticEmpire.Feature.Galaxy.Presentation
             }
 
             _renderer.Initialize(galaxyService);
+
+            if (_fleetMapRenderer == null)
+                Debug.LogError("[GalaxyMapPresenter] FleetMapRenderer not assigned.");
+            else
+                _fleetMapRenderer.Initialize(explorationService, galaxyService, clock);
 
             if (_galaxyMapScreen == null)
             {
@@ -100,6 +115,13 @@ namespace GalacticEmpire.Feature.Galaxy.Presentation
 
         private void HandleGalaxyMapHidden()
         {
+            // Markers belong to this one map session - clear them so a stale
+            // marker from a now-completed mission doesn't linger into the next
+            // time the map opens, before the next RefreshMarkers() pass would
+            // naturally clean it up.
+            if (_fleetMapRenderer != null)
+                _fleetMapRenderer.Clear();
+
             if (_mapCamera == null)
                 return;
 

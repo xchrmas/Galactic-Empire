@@ -1,10 +1,16 @@
 // Drives a real-time battle tick by tick and shows/hides BattleHUDScreen
-// around it. Deliberately NOT a Renderer/Presenter pair (MASTER.md Section 5)
-// - that pattern is for spatial/grid visualization (one GameObject per item).
-// A battle has no spatial layout to render, only two health readouts and a
-// log, so this is a Presenter without a Renderer - the same kind of
-// deliberate deviation FleetManagementScreen documents for itself (a screen
-// without a Renderer/Presenter pair, because fleet data isn't spatial either).
+// around it.
+//
+// Stage 1f (2026-12-14) reversed this file's earlier "deliberately NOT a
+// Renderer/Presenter pair" decision: BattleRenderer.cs is now the Renderer
+// half, giving the battle an actual spatial layout (two ranks of ship
+// sprites) that didn't exist before. This Presenter drives it the same way
+// GalaxyMapPresenter drives GalaxyMapRenderer - one Render(battle) call
+// alongside RefreshHUD, using the same BattleEntity already on hand each
+// tick, no separate data path into BattleRenderer. FleetManagementScreen's
+// own "no Renderer/Presenter pair, fleet data isn't spatial" note (see
+// features/fleet.md) is unaffected by this change - that's a different
+// feature's own, still-valid reasoning.
 //
 // Owns the UniTask tick loop the same way GameEntryPoint.RunEconomyLoopAsync
 // owns the production loop - Application (BattleService/CombatTickService)
@@ -29,10 +35,31 @@ namespace GalacticEmpire.Feature.Battle.Presentation
     {
         [SerializeField] private BattleHUDScreen _battleHUDScreen;
 
+        // Stage 1f - the Renderer half of this now-genuine Renderer/Presenter
+        // pair (see BattleRenderer.cs's own header for why this reverses the
+        // earlier "deliberately NOT a Renderer/Presenter pair" decision).
+        // Driven from here, alongside RefreshHUD, since this Presenter
+        // already has the BattleEntity on every tick - BattleRenderer takes
+        // no injected dependencies of its own.
+        [SerializeField] private BattleRenderer _battleRenderer;
+
         // Small pause after the fight ends so the player can read the outcome
         // line before the HUD fades away - not a GameConfigSO constant since
         // it's a pure UI pacing choice, not a gameplay rule.
         [SerializeField] private float _outcomeDisplaySeconds = 2f;
+
+        // Dedicated orthographic camera for the battle's ship ranks, same
+        // reasoning GalaxyMapPresenter documents for its own _mapCamera: the
+        // shared Main Camera sits at (x, 1000, -1500) for SGT's decorative
+        // backdrop and isn't a usable render target for anything else.
+        // Created in RunEncounterAsync right after the HUD shows, destroyed
+        // in its finally block - same lifetime as the battle itself, there's
+        // no separate OnShown/OnHidden event pair here to hook into (unlike
+        // GalaxyMapScreen), so the camera's lifecycle is inlined at the two
+        // points in RunEncounterAsync where the HUD itself opens and closes.
+        [SerializeField] private float _cameraOrthographicSize = 6f;
+
+        private Camera _battleCamera;
 
         private IBattleService _battleService;
         private CombatTickService _combatTickService;
@@ -105,6 +132,7 @@ namespace GalacticEmpire.Feature.Battle.Presentation
 
             await _battleHUDScreen.ShowAsync();
             _battleHUDScreen.SetFleetNames(playerFleet.Name, enemyFleet.Name);
+            CreateBattleCamera();
             RefreshHUD(battle);
             _battleHUDScreen.AppendLogLine($"{playerFleet.Name} engages {enemyFleet.Name}!");
 
@@ -157,8 +185,37 @@ namespace GalacticEmpire.Feature.Battle.Presentation
             finally
             {
                 await _battleHUDScreen.HideAsync();
+                _battleRenderer?.Clear();
+                DestroyBattleCamera();
                 _battleInProgress = false;
             }
+        }
+
+        private void CreateBattleCamera()
+        {
+            if (_battleCamera != null || _battleRenderer == null)
+                return;
+
+            var go = new GameObject("BattleCamera");
+            go.transform.SetParent(_battleRenderer.transform, false);
+            go.transform.localPosition = new Vector3(0f, 0f, -10f);
+
+            _battleCamera = go.AddComponent<Camera>();
+            _battleCamera.orthographic = true;
+            _battleCamera.orthographicSize = _cameraOrthographicSize;
+            _battleCamera.clearFlags = CameraClearFlags.SolidColor;
+            _battleCamera.backgroundColor = new Color(0.02f, 0.02f, 0.05f);
+            _battleCamera.depth = 100f; // renders on top of the main camera, same as GalaxyMapCamera
+            _battleCamera.cullingMask = ~0;
+        }
+
+        private void DestroyBattleCamera()
+        {
+            if (_battleCamera == null)
+                return;
+
+            Destroy(_battleCamera.gameObject);
+            _battleCamera = null;
         }
 
         private void RefreshHUD(BattleEntity battle)
@@ -169,6 +226,9 @@ namespace GalacticEmpire.Feature.Battle.Presentation
             _battleHUDScreen.RefreshFleetStatus(
                 attackerPercent, battle.AttackerFleet.ShipCount,
                 defenderPercent, battle.DefenderFleet.ShipCount);
+
+            if (_battleRenderer != null)
+                _battleRenderer.Render(battle);
         }
 
         private void LogTickDelta(BattleEntity previous, BattleEntity current)
@@ -224,6 +284,7 @@ namespace GalacticEmpire.Feature.Battle.Presentation
         {
             _cts?.Cancel();
             _cts?.Dispose();
+            DestroyBattleCamera();
         }
     }
 }

@@ -730,6 +730,7 @@ GameObject:
   - component: {fileID: 535506054}
   - component: {fileID: 535506056}
   - component: {fileID: 535506057}
+  - component: {fileID: 535506058}
   m_Layer: 0
   m_Name: '[GalaxyMapRenderer]'
   m_TagString: Untagged
@@ -790,8 +791,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: GalacticEmpire.Feature.Galaxy.Presentation::GalacticEmpire.Feature.Galaxy.Presentation.GalaxyMapPresenter
   _renderer: {fileID: 535506056}
   _galaxyMapScreen: {fileID: 1968616400}
+  _fleetMapRenderer: {fileID: 535506058}
   _orthographicSize: 120
   _framingPadding: 3
+--- !u!114 &535506058
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 535506053}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9a46f6cbe6457c4cad8b1628fe8ef73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GalacticEmpire.Feature.Fleet.Presentation::GalacticEmpire.Feature.Fleet.Presentation.FleetMapRenderer
+  _fleetMarkerPrefab: {fileID: 0}
+  _markerScale: 1.2
+  _outboundColor: {r: 0.9, g: 0.9, b: 0.2, a: 1}
+  _returnColor: {r: 0.3, g: 0.9, b: 0.5, a: 1}
+  _arrivedColor: {r: 0.9, g: 0.4, b: 0.2, a: 1}
 --- !u!1 &541196715
 GameObject:
   m_ObjectHideFlags: 0
@@ -818,7 +837,7 @@ Light:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 541196715}
   m_Enabled: 1
-  serializedVersion: 12
+  serializedVersion: 13
   m_Type: 1
   m_Color: {r: 1, g: 0.95686275, b: 0.8392157, a: 1}
   m_Intensity: 1
@@ -870,7 +889,7 @@ Light:
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
   m_ForceVisible: 0
-  m_ShadowRadius: 0
+  m_ShapeRadius: 0
   m_ShadowAngle: 0
   m_LightUnit: 1
   m_LuxAtDistance: 1
@@ -2087,6 +2106,7 @@ GameObject:
   - component: {fileID: 1911999221}
   - component: {fileID: 1911999220}
   - component: {fileID: 1911999219}
+  - component: {fileID: 1911999222}
   m_Layer: 0
   m_Name: BattlePresenter
   m_TagString: Untagged
@@ -2107,6 +2127,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GalacticEmpire.Feature.Battle.Presentation::GalacticEmpire.Feature.Battle.Presentation.BattlePresenter
   _battleHUDScreen: {fileID: 1134156855}
+  _battleRenderer: {fileID: 1911999222}
   _outcomeDisplaySeconds: 2
 --- !u!225 &1911999220
 CanvasGroup:
@@ -2135,6 +2156,27 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1911999222
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1911999218}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b19624aaaf6be240b2424cf13b450b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GalacticEmpire.Feature.Battle.Presentation::GalacticEmpire.Feature.Battle.Presentation.BattleRenderer
+  _rankSpacingX: 1.2
+  _shipSpacingY: 0.9
+  _attackerRankX: -3
+  _defenderRankX: 3
+  _shipScale: 0.5
+  _attackerColor: {r: 0.3, g: 0.6, b: 0.95, a: 1}
+  _defenderColor: {r: 0.9, g: 0.35, b: 0.3, a: 1}
+  _damagedTint: {r: 1, g: 0.5, b: 0.2, a: 1}
+  _fadeOutSeconds: 0.6
 --- !u!1 &1938891236
 GameObject:
   m_ObjectHideFlags: 0
